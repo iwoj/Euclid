@@ -674,12 +674,18 @@ public extension Mesh {
                         }
                     }
                 }
+            case .line, .point:
+                // Lines and points have no surface area, so they cannot
+                // contribute polygons to a solid mesh. SceneKit geometries may
+                // legitimately mix these display primitives with face elements.
+                continue
             default:
                 // TODO: throw detailed error message instead
                 print("Unsupported SCNGeometryPrimitiveType: \(element.primitiveType.rawValue)")
                 return nil
             }
         }
+        guard !polygons.isEmpty else { return nil }
         let isKnownConvex: Bool
         let noSubmeshes: Bool
         switch scnGeometry {
