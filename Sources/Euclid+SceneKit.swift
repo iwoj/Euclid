@@ -597,6 +597,12 @@ public extension Mesh {
             print(error)
             return nil
         }
+        // Geometry containing only line/point elements has no surface to convert.
+        if polygons.isEmpty, scnGeometry.elements.contains(where: {
+            [.line, .point].contains($0.primitiveType)
+        }) {
+            return nil
+        }
     }
 
     /// Creates a mesh from a SceneKit geometry, with optional material mapping.
@@ -759,6 +765,11 @@ public extension Mesh {
                     }
                     polygons += .init(vertices, material: material)
                 }
+            case .line, .point:
+                // Lines and points have no surface area, so they cannot
+                // contribute polygons to a solid mesh. SceneKit geometries may
+                // legitimately mix these display primitives with face elements.
+                continue
             default:
                 throw IOError("Unsupported SCNGeometryPrimitiveType: \(element.primitiveType.rawValue)")
             }
