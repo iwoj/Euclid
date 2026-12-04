@@ -17,7 +17,10 @@ let package = Package(
     targets: [
         .target(
             name: "Euclid",
-            path: "Sources"
+            path: "Sources",
+            // Graphite: unoptimized geometry code makes Debug app builds stall on
+            // large imported meshes, so optimize Euclid even in Debug.
+            swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]
         ),
         .testTarget(
             name: "EuclidTests",

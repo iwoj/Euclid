@@ -1716,7 +1716,12 @@ extension Polygon {
         assert(material == other.material)
         // TODO: figure out why this can fail while plane.intersects passes
         // assert(plane.isApproximatelyEqual(to: other.plane))
-        assert(other.vertices.allSatisfy(plane.intersects))
+        // Plane grouping can pair polygons that are only approximately coplanar
+        // (e.g. CSG output). Merging them would produce a non-planar polygon, so
+        // leave them separate rather than asserting in debug builds.
+        guard other.vertices.allSatisfy(plane.intersects) else {
+            return nil
+        }
         guard bounds.inset(by: epsilon).intersects(other.bounds) else {
             return nil
         }
